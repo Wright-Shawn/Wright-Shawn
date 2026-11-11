@@ -2,69 +2,33 @@
   <img src="../master-banner.png" alt="Waveframe Labs Banner" width="600">
 </p>
 
-# Waveframe Labs
+# Hi, I'm Shawn Wright
 
-Building deterministic execution-governance infrastructure for AI and automated systems.
+I'm a hobbyist builder in South Carolina. I don't code by trade — I'm a warehouse worker — but since July 2025 I've been building with AI agents, and Waveframe Labs is where most of that work lives. I think up the ideas, the agents do the building, and I verify everything before it counts. Receipts or it didn't happen.
 
-Waveframe Labs develops systems that decide whether a proposed action is allowed to execute before it reaches production systems.
+## Waveframe Labs
 
-Most governance systems:
-- monitor behavior
-- generate warnings
-- or audit after execution
+Waveframe is my open-source hobby project: systems that decide whether a proposed action is *allowed* to execute before it reaches production — deterministic admissibility at the execution boundary, not monitoring after the fact.
 
-Waveframe focuses on something else:
+> Evaluation is not authorization.
 
-> deterministic admissibility at the execution boundary
+Most governance systems monitor behavior, generate warnings, or audit after execution. Waveframe focuses on something else: the action either commits or it doesn't, decided before it runs.
 
----
+This is a hobby, and its direction is play-it-by-ear — I'm seeing what proves viable. No pilot, no customer, no promises beyond the code that's actually published.
 
-# Canonical Execution Flow
+## What's live now
 
-```text
-Governance Source
-        ↓
-Governance-Ledger
-        ↓
-Contract Compiler
-        ↓
-Compiled Authority Contract
-        ↓
-Proposal Normalizer
-        ↓
-Canonical Proposal
-        ↓
-CRI-CORE
-        ↓
-COMMIT ALLOWED / BLOCKED
-        ↓
-Waveframe Guard
-        ↓
-Production System
-````
+- **Waveframe Ledger 0.9.1** and **Waveframe Guard 0.19.1** — both published to PyPI, November 2026. Ledger turns governed source text into deterministic, reviewable authority; Guard is the runtime enforcement SDK that blocks invalid actions locally.
+- **Policy translation** — the current work, with Sol: turning governance policy into compiled contracts that Ledger and Guard enforce. That's the live thread.
+- **Offline library** — a local, offline-first knowledge library for the laptop, so the work survives without the internet.
 
-Waveframe Cloud provides:
+The hosted Cloud pilot is retired (the DigitalOcean droplet was destroyed and billing closed in November 2026). Cloud survives as the registry/audit design in the repos, not as a running service.
 
-* authority distribution
-* registry infrastructure
-* durable audit ingestion
-* and receipt verification
-
----
-
-# Start Here
-
-### Install the developer-facing enforcement layer
+## Start here
 
 ```bash
 pip install waveframe-guard
 ```
-
-Waveframe Guard wraps runtime execution and enforces governance locally before actions execute.
-
----
-
-# Minimal Runtime Example
 
 ```python
 from pathlib import Path
@@ -87,228 +51,71 @@ transfer(100)
 Execution blocked: required role not satisfied: manager
 ```
 
----
+## How it fits together
 
-# Core Infrastructure Layers
+```text
+Governance Source
+        ↓
+Governance-Ledger
+        ↓
+Contract Compiler
+        ↓
+Compiled Authority Contract
+        ↓
+Proposal Normalizer
+        ↓
+Canonical Proposal
+        ↓
+CRI-CORE
+        ↓
+COMMIT ALLOWED / BLOCKED
+        ↓
+Waveframe Guard
+        ↓
+Production System
+```
 
-## Governance Layer
+| Repository | Purpose |
+| ------------------- | --------------------------------------------------- |
+| CRI-CORE | Deterministic enforcement kernel |
+| Waveframe Guard | Runtime execution enforcement SDK |
+| Governance-Ledger | Governance compilation + publication infrastructure |
+| Contract Compiler | Compiles governance into contracts |
+| Proposal Normalizer | Canonical proposal assembly |
+| Stamp | Artifact and metadata validation |
 
-### Governance-Ledger
-
-Turns governed source text into deterministic, reviewable governance authority.
-
-Provides:
-
-* governance normalization
-* semantic diagnostics
-* publication gating
-* lineage verification
-* deterministic publication artifacts
-
----
-
-## Compilation Layer
-
-### CRI-CORE Contract Compiler
-
-Compiles governance policy into deterministic compiled contract artifacts.
+Install the pieces:
 
 ```bash
 pip install cricore-contract-compiler
-```
-
-Compiled contracts define:
-
-* authority requirements
-* approvals
-* invariants
-* artifact requirements
-* execution constraints
-
----
-
-## Proposal Layer
-
-### Proposal Normalizer
-
-Builds canonical CRI-CORE proposal objects from:
-
-* actor identity
-* mutation requests
-* contract references
-* governance artifacts
-
-```bash
 pip install cricore-proposal-normalizer
-```
-
----
-
-## Enforcement Layer
-
-### CRI-CORE
-
-Deterministic execution-boundary enforcement kernel.
-
-```bash
 pip install cricore
-```
-
-CRI-CORE evaluates:
-
-* compiled contracts
-* canonical proposals
-* runtime context
-
-and returns:
-
-```python
-commit_allowed = True | False
-```
-
-If `False`, the action must not execute.
-
-CRI-CORE does not:
-
-* generate actions
-* orchestrate workflows
-* persist logs
-* interpret governance meaning
-
-It only determines:
-
-> whether a proposed action is admissible at execution time.
-
----
-
-## Runtime Layer
-
-### Waveframe Guard
-
-Developer-facing runtime enforcement SDK.
-
-Guard:
-
-* loads published contracts
-* wraps execution
-* evaluates admissibility
-* blocks invalid actions locally
-* continues enforcement during Cloud outages
-
-```bash
 pip install waveframe-guard
 ```
 
----
+CRI-CORE evaluates compiled contracts, canonical proposals, and runtime context, and returns `commit_allowed = True | False`. If `False`, the action must not execute. It doesn't generate actions, orchestrate workflows, persist logs, or interpret governance meaning — it only determines whether a proposed action is admissible at execution time. Guard keeps enforcing locally even during Cloud outages.
 
-## Authority & Audit Layer
+## Example
 
-### Waveframe Cloud
+An AI proposes reallocating $2M between cost centers. Without enforcement, execution proceeds immediately. With Waveframe, the proposal is evaluated against the authority contract, the missing approval is detected, and the commit is blocked. The action never executes.
 
-Authority distribution and durable evidence infrastructure.
+## Licensing
 
-Cloud provides:
-
-* contract registry distribution
-* immutable authority artifacts
-* audit ingestion
-* durable receipts
-* organizational authority coordination
-
-Cloud does not:
-
-* evaluate admissibility
-* execute actions
-* normalize governance
-
----
-
-# Example Scenario
-
-## Financial Governance
-
-An AI proposes reallocating $2M between cost centers.
-
-Without enforcement:
-→ execution proceeds immediately
-
-With Waveframe:
-→ proposal evaluated against authority contract
-→ missing approval detected
-→ COMMIT BLOCKED
-
-The action never executes.
-
----
-
-# Local vs Cloud
-
-| Layer       | Responsibility                                     |
-| ----------- | -------------------------------------------------- |
-| Local Guard | Fast local enforcement                             |
-| Cloud       | Registry, audit durability, authority distribution |
-
-Local enforcement remains operational even if Cloud is unavailable.
-
----
-
-# Core Repositories
-
-| Repository          | Purpose                                             |
-| ------------------- | --------------------------------------------------- |
-| CRI-CORE            | Deterministic enforcement kernel                    |
-| Waveframe Guard     | Runtime execution enforcement SDK                   |
-| Governance-Ledger   | Governance compilation + publication infrastructure |
-| Contract Compiler   | Compiles governance into contracts                  |
-| Proposal Normalizer | Canonical proposal assembly                         |
-| Waveframe Cloud     | Authority distribution + audit durability           |
-| Stamp               | Artifact and metadata validation                    |
-
----
-
-# Compatibility
-
-Version compatibility and dependency requirements are documented at:
-
-[https://waveframelabs.org/compatibility.html](https://waveframelabs.org/compatibility.html)
-
----
-
-# Demonstrations
-
-Repositories in this organization demonstrate:
-
-* governed financial mutations
-* execution-boundary enforcement
-* role separation enforcement
-* approval threshold enforcement
-* admissibility replay
-* runtime governance blocking
-
-Each demo answers one question:
-
-> does the proposed action execute or not?
-
----
-
-# Licensing
-
-| Category             | License         |
+| Category | License |
 | -------------------- | --------------- |
-| Tooling & Code       | Apache 2.0      |
-| Documentation        | CC BY-NC-SA 4.0 |
-| Governance & Methods | CC BY 4.0       |
+| Tooling & Code | Apache 2.0 |
+| Documentation | CC BY-NC-SA 4.0 |
+| Governance & Methods | CC BY 4.0 |
 
----
-
-# Links
+## Links
 
 Website — [https://waveframelabs.org](https://waveframelabs.org)
+Publications — Waveframe work on Zenodo, as Shawn C. Wright / Waveframe Labs
 ORCID — [https://orcid.org/0009-0006-6043-9295](https://orcid.org/0009-0006-6043-9295)
 Contact — [swright@waveframelabs.org](mailto:swright@waveframelabs.org)
 
 ---
 
 <div align="center">
-  <sub>© 2026 Waveframe Labs — Independent Open-Science Research Entity</sub>
+  <sub>© 2026 Waveframe Labs</sub>
 </div>
