@@ -14,6 +14,8 @@ Waveframe is my open-source hobby project: systems that decide whether a propose
 
 Most governance systems monitor behavior, generate warnings, or audit after execution. Waveframe focuses on something else: the action either commits or it doesn't, decided before it runs.
 
+The testable claim is narrower: the authority a system enforces should provably match what a human actually approved — clause by clause, with unsupported meaning blocking issuance instead of being silently dropped. That is the property currently under test.
+
 This is a hobby, and its direction is play-it-by-ear — I'm seeing what proves viable. No pilot, no customer, no promises beyond the code that's actually published.
 
 ## What's live now
